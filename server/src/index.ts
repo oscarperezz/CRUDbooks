@@ -4,6 +4,7 @@ import { ExpressAuth } from "@auth/express";
 import { env } from "./config/env";
 import { authConfig } from "./config/auth";
 import registerRoutes from "./routes/register.routes";
+import bookRoutes from "./routes/book.routes";
 import { errorHandler } from "./middleware/errorHandler";
 
 const app = express();
@@ -27,8 +28,9 @@ app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-// Registration route
+// Routes
 app.use("/api/register", registerRoutes);
+app.use("/api/books", bookRoutes);
 
 // Central error handler
 app.use(errorHandler);
