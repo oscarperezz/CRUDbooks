@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import { BookIcon } from "./BookIcon";
 
 export function Navbar() {
   const { user, signOut } = useAuth();
@@ -14,7 +15,8 @@ export function Navbar() {
     <header className="navbar">
       <div className="navbar-inner">
         <Link to="/" className="brand">
-          📖 MyBooks
+          <BookIcon size={20} />
+          <span>MyBooks</span>
         </Link>
 
         {user && (

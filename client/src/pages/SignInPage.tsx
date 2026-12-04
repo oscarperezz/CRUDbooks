@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import { BookIcon } from "../components/BookIcon";
 
 export function SignInPage() {
   const { user, signIn, register } = useAuth();
@@ -52,7 +53,10 @@ export function SignInPage() {
   return (
     <div className="auth-container">
       <div className="auth-card">
-        <h1>📖 MyBooks</h1>
+        <h1 className="brand-heading">
+          <BookIcon size={24} />
+          <span>MyBooks</span>
+        </h1>
         <p className="muted">
           {isRegister
             ? "Create an account to manage your library"

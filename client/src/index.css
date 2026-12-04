@@ -53,6 +53,16 @@ a {
 .brand {
   font-size: 1.2rem;
   font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.brand-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
 }
 
 .navbar-actions {
@@ -322,8 +332,8 @@ a {
 /* Book grid & cards */
 .book-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 1rem;
 }
 
 .book-card {
@@ -362,10 +372,10 @@ a {
 }
 
 .book-card-body {
-  padding: 0.9rem;
+  padding: 0.75rem;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.4rem;
   flex: 1;
 }
 
@@ -430,8 +440,8 @@ a {
 }
 
 .status-TO_READ {
-  background: rgba(245, 158, 11, 0.15);
-  color: #fbbf24;
+  background: rgba(156, 163, 175, 0.16);
+  color: #9ca3af;
 }
 
 /* Pagination */
