@@ -6,11 +6,7 @@ export interface AuthenticatedRequest extends Request {
   userId?: string;
 }
 
-export async function requireAuth(
-  req: AuthenticatedRequest,
-  res: Response,
-  next: NextFunction
-) {
+export async function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   try {
     const session = await getSession(req, authConfig);
     const userId = (session?.user as { id?: string } | undefined)?.id;

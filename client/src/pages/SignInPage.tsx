@@ -54,7 +54,9 @@ export function SignInPage() {
       <div className="auth-card">
         <h1>📖 MyBooks</h1>
         <p className="muted">
-          {isRegister ? "Create an account to manage your library" : "Sign in to your personal library"}
+          {isRegister
+            ? "Create an account to manage your library"
+            : "Sign in to your personal library"}
         </p>
 
         {error && <div className="alert-error">{error}</div>}

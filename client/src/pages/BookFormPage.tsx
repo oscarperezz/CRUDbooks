@@ -93,7 +93,9 @@ export function BookFormPage() {
       <div className="panel-card">
         <h1>{isEdit ? "Edit Book" : "Add New Book"}</h1>
         <p className="muted">
-          {isEdit ? "Update the details of your book." : "Fill in the details to add a book to your collection."}
+          {isEdit
+            ? "Update the details of your book."
+            : "Fill in the details to add a book to your collection."}
         </p>
 
         {error && <div className="alert-error">{error}</div>}

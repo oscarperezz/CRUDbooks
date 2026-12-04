@@ -66,7 +66,12 @@ export function BookDetailPage() {
         <div className="detail-layout">
           <div>
             {book.coverUrl ? (
-              <img src={book.coverUrl} alt={book.title} className="book-cover" style={{ borderRadius: 10 }} />
+              <img
+                src={book.coverUrl}
+                alt={book.title}
+                className="book-cover"
+                style={{ borderRadius: 10 }}
+              />
             ) : (
               <div className="book-cover-placeholder" style={{ borderRadius: 10 }}>
                 📚
@@ -78,7 +83,9 @@ export function BookDetailPage() {
             <h1>{book.title}</h1>
             <p className="muted">by {book.author}</p>
 
-            <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
+            <div
+              style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}
+            >
               <span className={`status-badge status-${book.status}`}>
                 {STATUS_LABELS[book.status]}
               </span>
@@ -86,23 +93,20 @@ export function BookDetailPage() {
               {book.rating && <span className="rating">★ {book.rating} / 5</span>}
             </div>
 
-            <p className="detail-description">
-              {book.description || "No description provided."}
-            </p>
+            <p className="detail-description">{book.description || "No description provided."}</p>
 
             <p className="muted" style={{ fontSize: "0.8rem" }}>
               Added on {new Date(book.createdAt).toLocaleDateString()}
             </p>
 
-            <div className="form-actions" style={{ justifyContent: "flex-start", marginTop: "auto" }}>
+            <div
+              className="form-actions"
+              style={{ justifyContent: "flex-start", marginTop: "auto" }}
+            >
               <Link to={`/books/${book.id}/edit`} className="btn btn-primary">
                 Edit Book
               </Link>
-              <button
-                type="button"
-                className="btn btn-danger"
-                onClick={() => setConfirmOpen(true)}
-              >
+              <button type="button" className="btn btn-danger" onClick={() => setConfirmOpen(true)}>
                 Delete Book
               </button>
             </div>

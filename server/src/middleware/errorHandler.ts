@@ -10,12 +10,7 @@ export class AppError extends Error {
   }
 }
 
-export function errorHandler(
-  err: unknown,
-  _req: Request,
-  res: Response,
-  _next: NextFunction
-) {
+export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
   if (err instanceof ZodError) {
     const message = err.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join(", ");
     res.status(400).json({ error: message || "Validation error" });

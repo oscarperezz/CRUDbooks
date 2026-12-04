@@ -13,9 +13,7 @@ export async function list(req: AuthenticatedRequest, res: Response, next: NextF
         : undefined;
 
     const validSortBy =
-      sortBy === "createdAt" || sortBy === "title" || sortBy === "rating"
-        ? sortBy
-        : "createdAt";
+      sortBy === "createdAt" || sortBy === "title" || sortBy === "rating" ? sortBy : "createdAt";
 
     const validOrder = order === "asc" || order === "desc" ? order : "desc";
 

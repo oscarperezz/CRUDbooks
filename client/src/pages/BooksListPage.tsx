@@ -29,7 +29,10 @@ export function BooksListPage() {
   const [bookToDelete, setBookToDelete] = useState<Book | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const [sortBy, order] = sortOption.split(":") as ["createdAt" | "title" | "rating", "asc" | "desc"];
+  const [sortBy, order] = sortOption.split(":") as [
+    "createdAt" | "title" | "rating",
+    "asc" | "desc",
+  ];
 
   async function loadBooks() {
     setLoading(true);
