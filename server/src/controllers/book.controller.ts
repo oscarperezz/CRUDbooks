@@ -5,7 +5,7 @@ import * as bookService from "../services/book.service";
 
 export async function list(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   try {
-    const { page, limit, search, status, genre, sortBy, order } = req.query;
+    const { page, limit, search, status, genre, favorite, sortBy, order } = req.query;
 
     const validStatus =
       typeof status === "string" && Object.values(BookStatus).includes(status as BookStatus)
@@ -23,6 +23,7 @@ export async function list(req: AuthenticatedRequest, res: Response, next: NextF
       search: typeof search === "string" && search.trim() ? search.trim() : undefined,
       status: validStatus,
       genre: typeof genre === "string" && genre.trim() ? genre.trim() : undefined,
+      favorite: favorite === "true" ? true : undefined,
       sortBy: validSortBy,
       order: validOrder,
     });

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { deleteBook, fetchBook, type Book, type BookStatus } from "../api/books";
+import { deleteBook, fetchBook, updateBook, type Book, type BookStatus } from "../api/books";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { EditIcon, HeartIcon, TrashIcon } from "../components/BookIcon";
 
 const STATUS_LABELS: Record<BookStatus, string> = {
   TO_READ: "To Read",
@@ -26,6 +27,18 @@ export function BookDetailPage() {
       .catch((err) => setError(err instanceof Error ? err.message : "Failed to load book"))
       .finally(() => setLoading(false));
   }, [id]);
+
+  async function handleToggleFavorite() {
+    if (!book) return;
+    const nextFav = !book.isFavorite;
+    setBook({ ...book, isFavorite: nextFav });
+    try {
+      await updateBook(book.id, { isFavorite: nextFav });
+    } catch (err) {
+      setBook(book);
+      setError(err instanceof Error ? err.message : "Failed to update favorite");
+    }
+  }
 
   async function handleDelete() {
     if (!id) return;
@@ -103,11 +116,31 @@ export function BookDetailPage() {
               className="form-actions"
               style={{ justifyContent: "flex-start", marginTop: "auto" }}
             >
-              <Link to={`/books/${book.id}/edit`} className="btn btn-primary">
-                Edit Book
+              <button
+                type="button"
+                className={`btn btn-secondary heart-btn ${book.isFavorite ? "favorited" : ""}`}
+                onClick={handleToggleFavorite}
+              >
+                <HeartIcon size={16} filled={book.isFavorite} />
+                <span>{book.isFavorite ? "Favorited" : "Favorite"}</span>
+              </button>
+              <Link
+                to={`/books/${book.id}/edit`}
+                className="btn btn-secondary"
+                title="Edit book"
+                aria-label="Edit book"
+              >
+                <EditIcon size={16} />
               </Link>
-              <button type="button" className="btn btn-danger" onClick={() => setConfirmOpen(true)}>
-                Delete Book
+              <button
+                type="button"
+                className="btn btn-secondary icon-btn danger"
+                style={{ padding: "0.5rem 0.95rem", border: "1px solid var(--border)" }}
+                onClick={() => setConfirmOpen(true)}
+                title="Delete book"
+                aria-label="Delete book"
+              >
+                <TrashIcon size={16} />
               </button>
             </div>
           </div>

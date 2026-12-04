@@ -9,6 +9,7 @@ export interface Book {
   status: BookStatus;
   rating: number | null;
   coverUrl: string | null;
+  isFavorite: boolean;
   userId: string;
   createdAt: string;
   updatedAt: string;
@@ -22,6 +23,7 @@ export interface BookInput {
   status: BookStatus;
   rating?: number | null;
   coverUrl?: string | null;
+  isFavorite?: boolean;
 }
 
 export interface BooksListResponse {
@@ -34,6 +36,7 @@ export interface BooksListResponse {
   };
   counts: {
     all: number;
+    favorites: number;
     TO_READ: number;
     READING: number;
     COMPLETED: number;
@@ -47,6 +50,7 @@ export interface ListBooksParams {
   search?: string;
   status?: BookStatus | "";
   genre?: string;
+  favorite?: boolean;
   sortBy?: "createdAt" | "title" | "rating";
   order?: "asc" | "desc";
 }
@@ -67,6 +71,7 @@ export async function fetchBooks(params: ListBooksParams = {}): Promise<BooksLis
   if (params.search) query.set("search", params.search);
   if (params.status) query.set("status", params.status);
   if (params.genre) query.set("genre", params.genre);
+  if (params.favorite) query.set("favorite", "true");
   if (params.sortBy) query.set("sortBy", params.sortBy);
   if (params.order) query.set("order", params.order);
 

@@ -32,6 +32,7 @@ model Book {
   status      BookStatus @default(TO_READ)
   rating      Int?
   coverUrl    String?
+  isFavorite  Boolean    @default(false)
   userId      String
   user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt   DateTime   @default(now())

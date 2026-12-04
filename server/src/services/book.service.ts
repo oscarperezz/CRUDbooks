@@ -24,6 +24,7 @@ export const createBookSchema = z.object({
     .optional()
     .or(z.literal(""))
     .transform((v) => (v === "" ? null : v)),
+  isFavorite: z.boolean().optional(),
 });
 
 export const updateBookSchema = createBookSchema.partial();
@@ -37,6 +38,7 @@ export interface ListBooksQuery {
   search?: string;
   status?: BookStatus;
   genre?: string;
+  favorite?: boolean;
   sortBy?: "createdAt" | "title" | "rating";
   order?: "asc" | "desc";
 }
@@ -56,6 +58,10 @@ export async function listBooks(userId: string, query: ListBooksQuery) {
     where.genre = query.genre;
   }
 
+  if (query.favorite) {
+    where.isFavorite = true;
+  }
+
   if (query.search) {
     where.OR = [
       { title: { contains: query.search, mode: "insensitive" } },
@@ -67,7 +73,7 @@ export async function listBooks(userId: string, query: ListBooksQuery) {
   const sortField = query.sortBy || "createdAt";
   const sortOrder = query.order || "desc";
 
-  const [books, total, statusGroups, genreRows] = await Promise.all([
+  const [books, total, statusGroups, favoritesCount, genreRows] = await Promise.all([
     prisma.book.findMany({
       where,
       orderBy: { [sortField]: sortOrder },
@@ -80,6 +86,7 @@ export async function listBooks(userId: string, query: ListBooksQuery) {
       where: { userId },
       _count: { _all: true },
     }),
+    prisma.book.count({ where: { userId, isFavorite: true } }),
     prisma.book.findMany({
       where: { userId },
       select: { genre: true },
@@ -90,6 +97,7 @@ export async function listBooks(userId: string, query: ListBooksQuery) {
 
   const counts = {
     all: 0,
+    favorites: favoritesCount,
     TO_READ: 0,
     READING: 0,
     COMPLETED: 0,
@@ -136,6 +144,7 @@ export async function createBook(userId: string, data: CreateBookInput) {
       status: data.status,
       rating: data.rating ?? null,
       coverUrl: data.coverUrl ?? null,
+      isFavorite: data.isFavorite ?? false,
       userId,
     },
   });
@@ -154,6 +163,7 @@ export async function updateBook(userId: string, id: string, data: UpdateBookInp
       ...(data.status !== undefined && { status: data.status }),
       ...(data.rating !== undefined && { rating: data.rating }),
       ...(data.coverUrl !== undefined && { coverUrl: data.coverUrl }),
+      ...(data.isFavorite !== undefined && { isFavorite: data.isFavorite }),
     },
   });
 }

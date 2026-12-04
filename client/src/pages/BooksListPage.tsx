@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useOutletContext, useSearchParams } from "react-router-dom";
 import {
   deleteBook,
   fetchBooks,
+  updateBook,
   type Book,
   type BooksListResponse,
   type BookStatus,
 } from "../api/books";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { EditIcon, HeartIcon, TrashIcon } from "../components/BookIcon";
+import type { AppLayoutContext } from "../components/AppLayout";
 
 const STATUS_LABELS: Record<BookStatus, string> = {
   TO_READ: "To Read",
@@ -15,16 +18,38 @@ const STATUS_LABELS: Record<BookStatus, string> = {
   COMPLETED: "Completed",
 };
 
+const SORT_OPTIONS = [
+  { value: "createdAt:desc", label: "Newest" },
+  { value: "createdAt:asc", label: "Oldest" },
+  { value: "title:asc", label: "A–Z" },
+  { value: "rating:desc", label: "Top Rated" },
+];
+
 export function BooksListPage() {
+  const [searchParams] = useSearchParams();
+  const { setLibraryMeta } = useOutletContext<AppLayoutContext>();
+
+  const favoriteOnly = searchParams.get("favorite") === "true";
+  const statusParam = (searchParams.get("status") || "") as BookStatus | "";
+  const genreParam = searchParams.get("genre") || "";
+
   const [response, setResponse] = useState<BooksListResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [status, setStatus] = useState<BookStatus | "">("");
-  const [genre, setGenre] = useState("");
   const [search, setSearch] = useState("");
   const [sortOption, setSortOption] = useState("createdAt:desc");
-  const [page, setPage] = useState(1);
+  const filterKey = `${favoriteOnly}-${statusParam}-${genreParam}`;
+  const [pageState, setPageState] = useState({ key: filterKey, page: 1 });
+  const page = pageState.key === filterKey ? pageState.page : 1;
+
+  function setPage(next: number | ((p: number) => number)) {
+    setPageState((prev) => {
+      const current = prev.key === filterKey ? prev.page : 1;
+      const value = typeof next === "function" ? next(current) : next;
+      return { key: filterKey, page: value };
+    });
+  }
 
   const [bookToDelete, setBookToDelete] = useState<Book | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -42,12 +67,14 @@ export function BooksListPage() {
         page,
         limit: 8,
         search: search.trim() || undefined,
-        status: status || undefined,
-        genre: genre || undefined,
+        status: statusParam || undefined,
+        genre: genreParam || undefined,
+        favorite: favoriteOnly || undefined,
         sortBy,
         order,
       });
       setResponse(data);
+      setLibraryMeta({ counts: data.counts, genres: data.genres });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load books");
     } finally {
@@ -58,10 +85,35 @@ export function BooksListPage() {
   useEffect(() => {
     const timer = setTimeout(() => {
       loadBooks();
-    }, 200);
+    }, 150);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, status, genre, search, sortOption]);
+  }, [page, statusParam, genreParam, favoriteOnly, search, sortOption]);
+
+  async function handleToggleFavorite(book: Book) {
+    const nextFav = !book.isFavorite;
+
+    setResponse((prev) => {
+      if (!prev) return prev;
+      const updatedBooks =
+        favoriteOnly && !nextFav
+          ? prev.data.filter((b) => b.id !== book.id)
+          : prev.data.map((b) => (b.id === book.id ? { ...b, isFavorite: nextFav } : b));
+      const nextCounts = {
+        ...prev.counts,
+        favorites: Math.max(0, prev.counts.favorites + (nextFav ? 1 : -1)),
+      };
+      setLibraryMeta({ counts: nextCounts, genres: prev.genres });
+      return { ...prev, data: updatedBooks, counts: nextCounts };
+    });
+
+    try {
+      await updateBook(book.id, { isFavorite: nextFav });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update favorite");
+      await loadBooks();
+    }
+  }
 
   async function handleConfirmDelete() {
     if (!bookToDelete) return;
@@ -78,76 +130,49 @@ export function BooksListPage() {
   }
 
   const books = response?.data ?? [];
-  const counts = response?.counts ?? { all: 0, TO_READ: 0, READING: 0, COMPLETED: 0 };
   const pagination = response?.pagination ?? { page: 1, limit: 8, total: 0, totalPages: 1 };
-  const genres = response?.genres ?? [];
+
+  const heading = favoriteOnly
+    ? "Favorites"
+    : statusParam
+      ? STATUS_LABELS[statusParam]
+      : genreParam
+        ? genreParam
+        : "All Books";
 
   return (
-    <main className="container">
-      {/* Status Tabs */}
-      <div className="tabs">
-        <button
-          className={`tab ${status === "" ? "active" : ""}`}
-          onClick={() => {
-            setStatus("");
-            setPage(1);
-          }}
-        >
-          All Books <span className="tab-count">{counts.all}</span>
-        </button>
-        {(["TO_READ", "READING", "COMPLETED"] as BookStatus[]).map((s) => (
-          <button
-            key={s}
-            className={`tab ${status === s ? "active" : ""}`}
-            onClick={() => {
-              setStatus(s);
+    <main className="catalog-main">
+      {/* Top Bar: Search + Segmented Sort Pills */}
+      <div className="catalog-topbar">
+        <div className="catalog-topbar-left">
+          <h1 className="catalog-heading">{heading}</h1>
+          <input
+            type="search"
+            className="catalog-search"
+            placeholder="Search title, author, or genre..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
               setPage(1);
             }}
-          >
-            {STATUS_LABELS[s]} <span className="tab-count">{counts[s]}</span>
-          </button>
-        ))}
-      </div>
+          />
+        </div>
 
-      {/* Search, Genre Filter & Sort */}
-      <div className="toolbar">
-        <input
-          type="search"
-          placeholder="Search title, author, or genre..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-        />
-
-        <select
-          value={genre}
-          onChange={(e) => {
-            setGenre(e.target.value);
-            setPage(1);
-          }}
-        >
-          <option value="">All Genres</option>
-          {genres.map((g) => (
-            <option key={g} value={g}>
-              {g}
-            </option>
+        <div className="sort-pills" role="group" aria-label="Sort books">
+          {SORT_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              className={`sort-pill ${sortOption === opt.value ? "active" : ""}`}
+              onClick={() => {
+                setSortOption(opt.value);
+                setPage(1);
+              }}
+            >
+              {opt.label}
+            </button>
           ))}
-        </select>
-
-        <select
-          value={sortOption}
-          onChange={(e) => {
-            setSortOption(e.target.value);
-            setPage(1);
-          }}
-        >
-          <option value="createdAt:desc">Sort: Newest First</option>
-          <option value="createdAt:asc">Sort: Oldest First</option>
-          <option value="title:asc">Sort: Title (A-Z)</option>
-          <option value="rating:desc">Sort: Highest Rated</option>
-        </select>
+        </div>
       </div>
 
       {error && <div className="alert-error">{error}</div>}
@@ -156,11 +181,13 @@ export function BooksListPage() {
         <div className="center-message">Loading books...</div>
       ) : books.length === 0 ? (
         <div className="center-message">
-          <p>No books found.</p>
+          <p>{favoriteOnly ? "No favorite books yet." : "No books found."}</p>
           <br />
-          <Link to="/books/new" className="btn btn-primary">
-            + Add your first book
-          </Link>
+          {!favoriteOnly && (
+            <Link to="/books/new" className="btn btn-primary">
+              + Add your first book
+            </Link>
+          )}
         </div>
       ) : (
         <>
@@ -190,9 +217,17 @@ export function BooksListPage() {
                     <span className={`status-badge status-${book.status}`}>
                       {STATUS_LABELS[book.status]}
                     </span>
-                    <div>
+                    <div className="book-card-actions">
+                      <button
+                        type="button"
+                        className={`icon-btn heart-btn ${book.isFavorite ? "favorited" : ""}`}
+                        title={book.isFavorite ? "Remove from favorites" : "Add to favorites"}
+                        onClick={() => handleToggleFavorite(book)}
+                      >
+                        <HeartIcon size={15} filled={book.isFavorite} />
+                      </button>
                       <Link to={`/books/${book.id}/edit`} className="icon-btn" title="Edit">
-                        ✏️
+                        <EditIcon size={15} />
                       </Link>
                       <button
                         type="button"
@@ -200,7 +235,7 @@ export function BooksListPage() {
                         title="Delete"
                         onClick={() => setBookToDelete(book)}
                       >
-                        🗑️
+                        <TrashIcon size={15} />
                       </button>
                     </div>
                   </div>
